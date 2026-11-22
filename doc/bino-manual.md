@@ -60,11 +60,10 @@ Bino is a video player with a focus on 3D and Virtual Reality:
   Get control commands by listening on a TCP port.
   See [Scripting and Remote Control](#scripting-and-remote-control).
 
-- `--stereo`
+- `--disable-stereo`
 
-  Enable OpenGL quad-buffered stereo support. This typically only works
-  with legacy proprietary GPU drivers, and autodetection breaks with these
-  drivers, so this feature has to be enabled manually.
+  Disable OpenGL quad-buffered stereo support. This is a workaround for broken
+  drivers, mostly the NVIDIA proprietary drivers on Linux.
 
 - `--opengles`
 
