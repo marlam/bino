@@ -290,7 +290,7 @@ int main(int argc, char* argv[])
             return 1;
         }
     }
-    OutputMode outputMode = Output_Red_Cyan_Dubois;
+    OutputMode outputMode = Output_OpenGL_Stereo;
     if (parser.isSet("output")) {
         bool ok;
         outputMode = outputModeFromString(parser.value("output"), &ok);

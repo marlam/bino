@@ -113,11 +113,6 @@ void Widget::initializeGL()
         std::exit(1);
     }
 #endif
-    if (outputMode() == Output_OpenGL_Stereo && !isOpenGLStereo()) {
-        LOG_FATAL("%s", qPrintable(tr("OpenGL stereo mode is not available on this system.")));
-        QMessageBox::critical(this, tr("Error"), tr("OpenGL stereo mode is not available on this system."));
-        std::exit(1);
-    }
 
     bool haveAnisotropicFiltering = checkTextureAnisotropicFilterAvailability();
     initializeOpenGLFunctions();
@@ -250,6 +245,10 @@ void Widget::paintGL()
 
     // Adjust the stereo mode if necessary
     bool frameIsStereo = (viewCount == 2);
+    if (_outputMode == Output_OpenGL_Stereo && !isOpenGLStereo()) {
+        _outputMode = Output_Red_Cyan_Dubois;
+        LOG_WARNING("%s", qPrintable(tr("OpenGL stereo mode is not available, falling back to %1").arg(outputModeToString(_outputMode))));
+    }
     OutputMode outputMode = _outputMode;
     if (!frameIsStereo)
         outputMode = Output_Left;
