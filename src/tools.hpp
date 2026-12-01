@@ -60,6 +60,26 @@ bool checkTextureAnisotropicFilterAvailability();
     #define GL_LINEAR_MIPMAP_LINEAR GL_LINEAR
 #endif
 
+// Some fixups for OpenGL ES: the GLES headers do not declare these
+// desktop GL enums, although the ES code paths use them. The values are
+// from the OpenGL registry; at run time they are provided by
+// EXT_texture_norm16 and by the BGRA texture format extension.
+#ifndef GL_R16
+# define GL_R16 0x822A
+#endif
+#ifndef GL_RG16
+# define GL_RG16 0x822C
+#endif
+#ifndef GL_RGB16
+# define GL_RGB16 0x8054
+#endif
+#ifndef GL_RGBA16
+# define GL_RGBA16 0x805B
+#endif
+#ifndef GL_BGRA
+# define GL_BGRA 0x80E1
+#endif
+
 // Some fixups for WebGL
 // TODO: these are not correct; each case hase to be fixed individually
 #ifdef Q_OS_WASM
