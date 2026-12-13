@@ -35,6 +35,7 @@
 #include <QCamera>
 #include <QSurfaceFormat>
 #include <QOpenGLContext>
+#include <QOffscreenSurface>
 #include <QWindowCapture>
 #include <QtSystemDetection>
 #include <QtProcessorDetection>
@@ -679,14 +680,32 @@ int main(int argc, char* argv[])
     bool vrMode = (vrMainProcess || vrChildProcess);
     bool guiMode = !vrMode;
 
-    // Set the OpenGL context parameters
-    QSurfaceFormat format;
-    format.setRedBufferSize(10);
-    format.setGreenBufferSize(10);
-    format.setBlueBufferSize(10);
-    format.setAlphaBufferSize(0);
-    format.setStencilBufferSize(0);
-    bool wantOpenGLES = parser.isSet("opengles");
+    // Set the OpenGL context parameters.
+    // On EGL/Wayland with proprietary Nvidia drivers, we cannot request
+    // 10 bits per color channel since all context creations fail once we
+    // try that (resetting the default format to 8 bits per channel does
+    // not help).
+    // Furthermore, we get an OpenGL ES context even if the format does
+    // not request it, so initializeOpenGLType() does the wrong thing.
+    // Therefore we always request OpenGL ES in this setting.
+    bool nvidiaWorkaround = false;
+    if (QGuiApplication::platformName().contains("wayland", Qt::CaseInsensitive)) {
+        QOffscreenSurface testSurface;
+        testSurface.create();
+        if (testSurface.isValid()) {
+            QOpenGLContext testContext;
+            if (testContext.create() && testContext.makeCurrent(&testSurface)) {
+                QOpenGLFunctions* gl = testContext.functions();
+                const char* versionRaw = reinterpret_cast<const char*>(gl->glGetString(GL_VERSION));
+                const QString version = versionRaw ? QString::fromLatin1(versionRaw) : QString();
+                if (version.contains("nvidia", Qt::CaseInsensitive))
+                    nvidiaWorkaround = true;
+            }
+        }
+    }
+    bool wantOpenGLES = parser.isSet("opengles") || nvidiaWorkaround;
+    bool wantStereo = guiMode && parser.isSet("stereo");
+    bool want10BitsPerChannel = !nvidiaWorkaround;
 #if defined Q_OS_LINUX
 # if defined Q_PROCESSOR_ARM
     // Use OpenGL ES by default on Linux/ARM, for Raspberry Pi 5 which has crappy desktop GL.
@@ -694,24 +713,33 @@ int main(int argc, char* argv[])
     wantOpenGLES = true;
 # endif
 #endif
-    if (wantOpenGLES)
-        format.setRenderableType(QSurfaceFormat::OpenGLES);
-    initializeOpenGLType(format);
-    if (OpenGLType != OpenGL_Type_WebGL) {
-        if (OpenGLType == OpenGL_Type_OpenGLES) {
-            format.setVersion(3, 1);
-        } else {
-            format.setProfile(QSurfaceFormat::CoreProfile);
-            format.setVersion(3, 3);
+#ifdef Q_OS_WASM
+    // On WebGL, we cannot request any non-standard surface format(?)
+    wantOpenGLES = false;
+    wantStereo = false;
+    want10BitsPerChannel = false;
+#endif
+    if (wantOpenGLES || wantStereo || want10BitsPerChannel) {
+        QSurfaceFormat format;
+        if (wantOpenGLES) {
+            format.setRenderableType(QSurfaceFormat::OpenGLES);
         }
-        if (guiMode && parser.isSet("stereo")) {
+        if (want10BitsPerChannel) {
+            format.setRedBufferSize(10);
+            format.setGreenBufferSize(10);
+            format.setBlueBufferSize(10);
+            format.setAlphaBufferSize(2);
+        }
+        if (wantStereo) {
             // Try to get quad-buffered stereo.
-            // On modern systems it's ok if this fails.
-            // On legacy proprietary NVIDIA crap, it breaks.
+            // On modern systems it's ok if this fails, so in theory we could
+            // always request it, but on legacy proprietary NVIDIA crap, this
+            // approach breaks, so the user has to explicitly request stereo.
             format.setOption(QSurfaceFormat::StereoBuffers);
         }
         QSurfaceFormat::setDefaultFormat(format);
     }
+    initializeOpenGLType(QSurfaceFormat::defaultFormat());
 
     // Initialize Bino (in VR mode: only from the main process!)
     Bino bino(screenType, screen, parser.isSet("swap-eyes"));

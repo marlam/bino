@@ -128,7 +128,8 @@ bool BinoQVRApp::initProcess(QVRProcess*)
     if (OpenGLType != OpenGL_Type_Desktop) {
         vrdeviceVS.prepend("#version 300 es\n");
         vrdeviceFS.prepend("#version 300 es\n"
-                "precision mediump float;\n");
+                "precision highp float;\n"
+                "precision highp int;\n");
     } else {
         vrdeviceVS.prepend("#version 330\n");
         vrdeviceFS.prepend("#version 330\n");

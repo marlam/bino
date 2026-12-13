@@ -905,7 +905,8 @@ void Bino::rebuildColorPrgIfNecessary(int planeFormat, bool colorRangeSmall, int
     if (OpenGLType != OpenGL_Type_Desktop) {
         colorVS.prepend("#version 300 es\n");
         colorFS.prepend("#version 300 es\n"
-                "precision mediump float;\n");
+                "precision highp float;\n"
+                "precision highp int;\n");
     } else {
         colorVS.prepend("#version 330\n");
         colorFS.prepend("#version 330\n");
@@ -939,7 +940,8 @@ void Bino::rebuildViewPrgIfNecessary(SurroundMode surroundMode, bool nonLinearOu
     if (OpenGLType != OpenGL_Type_Desktop) {
         viewVS.prepend("#version 300 es\n");
         viewFS.prepend("#version 300 es\n"
-                "precision mediump float;\n");
+                "precision highp float;\n"
+                "precision highp int;\n");
     } else {
         viewVS.prepend("#version 330\n");
         viewFS.prepend("#version 330\n");

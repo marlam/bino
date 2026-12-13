@@ -130,15 +130,20 @@ void Widget::initializeGL()
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);
     glGetIntegerv(GL_MAX_FRAMEBUFFER_WIDTH, &maxFBWidth);
     glGetIntegerv(GL_MAX_FRAMEBUFFER_HEIGHT, &maxFBHeight);
-    LOG_INFO("OpenGL Variant:      %s", qPrintable(variantString));
-    LOG_INFO("OpenGL Version:      %s", getOpenGLString(this, GL_VERSION));
-    LOG_INFO("OpenGL GLSL Version: %s", getOpenGLString(this, GL_SHADING_LANGUAGE_VERSION));
-    LOG_INFO("OpenGL Vendor:       %s", getOpenGLString(this, GL_VENDOR));
-    LOG_INFO("OpenGL Renderer:     %s", getOpenGLString(this, GL_RENDERER));
-    LOG_INFO("OpenGL AnisoTexFilt: %s", haveAnisotropicFiltering ? "yes" : "no");
-    LOG_INFO("OpenGL Max Tex Size: %d", maxTexSize);
-    LOG_INFO("OpenGL Max FB Size:  %dx%d", maxFBWidth, maxFBHeight);
-    LOG_INFO("OpenGL Stereo:       %s", isOpenGLStereo() ? "yes" : "no");
+    LOG_INFO("OpenGL Variant:        %s", qPrintable(variantString));
+    LOG_INFO("OpenGL Version:        %s", getOpenGLString(this, GL_VERSION));
+    LOG_INFO("OpenGL GLSL Version:   %s", getOpenGLString(this, GL_SHADING_LANGUAGE_VERSION));
+    LOG_INFO("OpenGL Vendor:         %s", getOpenGLString(this, GL_VENDOR));
+    LOG_INFO("OpenGL Renderer:       %s", getOpenGLString(this, GL_RENDERER));
+    LOG_INFO("OpenGL AnisoTexFilt:   %s", haveAnisotropicFiltering ? "yes" : "no");
+    LOG_INFO("OpenGL Max Tex Size:   %d", maxTexSize);
+    LOG_INFO("OpenGL Max FB Size:    %dx%d", maxFBWidth, maxFBHeight);
+    LOG_INFO("OpenGL Bits per Color: R%dG%dB%dA%d",
+            QOpenGLContext::currentContext()->format().redBufferSize(),
+            QOpenGLContext::currentContext()->format().greenBufferSize(),
+            QOpenGLContext::currentContext()->format().blueBufferSize(),
+            QOpenGLContext::currentContext()->format().alphaBufferSize());
+    LOG_INFO("OpenGL Stereo:         %s", isOpenGLStereo() ? "yes" : "no");
 
     // View textures
     glGenTextures(2, _viewTex);
@@ -223,7 +228,8 @@ void Widget::rebuildDisplayPrgIfNecessary(OutputMode outputMode)
     if (OpenGLType != OpenGL_Type_Desktop) {
         vertexShaderSource.prepend("#version 300 es\n");
         fragmentShaderSource.prepend("#version 300 es\n"
-                "precision mediump float;\n");
+                "precision highp float;\n"
+                "precision highp int;\n");
     } else {
         vertexShaderSource.prepend("#version 330\n");
         fragmentShaderSource.prepend("#version 330\n");
