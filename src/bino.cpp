@@ -1163,8 +1163,10 @@ void Bino::overlayToTexture(const QImage& img, unsigned int tex)
 {
     glBindTexture(GL_TEXTURE_2D, tex);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8,
-            img.width(), img.height(), 0, GL_BGRA,
-            GL_UNSIGNED_BYTE, img.bits());
+            img.width(), img.height(), 0, GL_RGBA,
+            GL_UNSIGNED_BYTE, img.constBits());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, GL_BLUE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, GL_RED);
     glGenerateMipmap(GL_TEXTURE_2D);
 }
 
