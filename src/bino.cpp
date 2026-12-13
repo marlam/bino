@@ -621,6 +621,10 @@ bool Bino::initProcess()
     // Qt-based OpenGL initialization
     initializeOpenGLFunctions();
 
+    // Explicitly set alpha to 1 when clearing, to work around a bug in the proprietary
+    // Nvidia driver on Wayland which does not honor opaque surfaces.
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
     // FBO and PBO
     glGenFramebuffers(1, &_viewFbo);
     glGenFramebuffers(1, &_frameFbo);
