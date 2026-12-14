@@ -1,3 +1,7 @@
+Version 2.9:
+- Improved compatibility with problematic OpenGL implementations, in particular
+  related to the proprietary Nvidia driver
+
 Version 2.8:
 - Added an overlay user interface for both GUI and VR
 - Added a "Launch VR" dialog to the GUI
