@@ -1,1 +1,1 @@
-#define BINO_VERSION "2.8"
+#define BINO_VERSION "2.9"
