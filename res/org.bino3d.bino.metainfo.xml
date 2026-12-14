@@ -34,6 +34,11 @@
   <url type="homepage">https://bino3d.org</url>
 
   <releases>
+    <release version="2.9" date="2026-12-14">
+      <description>
+        <p>This release improves compatibility with SteamVR and with some GPU drivers.</p>
+      </description>
+    </release>
     <release version="2.8" date="2026-07-31">
       <description>
         <p>This release adds an overlay user interface for both GUI and VR mode.
