@@ -519,7 +519,7 @@ int main(int argc, char* argv[])
     }
     for (qsizetype i = 0; i < parser.positionalArguments().length(); i++) {
         QUrl url = parser.positionalArguments()[i];
-        if (url.isRelative()) {
+        if (QDir::isAbsolutePath(parser.positionalArguments()[i]) || url.isRelative()) {
             QFileInfo fileInfo(parser.positionalArguments()[i]);
             if (fileInfo.exists()) {
                 url = QUrl::fromLocalFile(fileInfo.canonicalFilePath());
